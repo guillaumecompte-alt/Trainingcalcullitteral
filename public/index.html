@@ -116,10 +116,6 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-off
   </div>
   <p class="lead">8 questions : réduire (4), développer (2), factoriser (2). Les questions changent à chaque entraînement et la note s'affiche à la fin.</p>
   <div>
-    <label for="nom">Prénom et classe</label>
-    <input id="nom" type="text" autocomplete="off" placeholder="ex. Léa – 4e B" maxlength="40">
-  </div>
-  <div>
     <label id="lvlLab">Niveau</label>
     <div class="levels" role="group" aria-labelledby="lvlLab" id="levels"></div>
   </div>
@@ -295,8 +291,6 @@ function html(s){
 
 /* ---------- état ---------- */
 let lvl=0,qs=[],cur=0,input='',done=false;
-let store=null;try{store=window.localStorage}catch(e){}
-try{$('nom').value=store?.getItem('cl-nom')||''}catch(e){}
 
 $('levels').innerHTML=LEVELS.map((l,i)=>`<button class="lv" data-l="${i}" aria-pressed="${i===0}"><b>${l.n}</b><small>${l.d}</small></button>`).join('');
 $('levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;lvl=+b.dataset.l;
@@ -312,7 +306,6 @@ function build(){
 function show(v){['vStart','vQuiz','vRes'].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
 
 function start(){
- try{store?.setItem('cl-nom',$('nom').value.trim())}catch(e){}
  build();cur=0;show('vQuiz');load();
 }
 function load(){
@@ -375,7 +368,7 @@ function press(k){
 $('pad').addEventListener('pointerdown',e=>{const b=e.target.closest('.k');if(!b)return;e.preventDefault();press(b.dataset.k)});
 $('pad').addEventListener('click',e=>{const b=e.target.closest('.k');if(b&&e.detail===0)press(b.dataset.k)});
 document.addEventListener('keydown',e=>{
- if($('vQuiz').hidden)return;if(e.target.tagName==='INPUT')return;
+ if($('vQuiz').hidden)return;
  const m={Enter:'GO',Backspace:'DEL',Escape:'CLR','x':'x','y':'y','X':'X','Y':'Y','²':null,'-':'-','+':'+','*':'*','(':'(',')':')'};
  let k=/^[0-9]$/.test(e.key)?e.key:m[e.key];
  if(e.key==='²'){const l=input.slice(-1);if(l==='x'||l==='y'){input=input.slice(0,-1)+l.toUpperCase();draw()}e.preventDefault();return}
@@ -385,8 +378,7 @@ document.addEventListener('keydown',e=>{
 /* ---------- résultats ---------- */
 function results(){
  const n=qs.filter(q=>q.res.ok).length,s20=Math.round(n/qs.length*20*2)/2;
- const nom=$('nom').value.trim();
- $('rWho').textContent=(nom||'Élève')+' · '+LEVELS[lvl].n;
+ $('rWho').textContent=LEVELS[lvl].n+' · '+LEVELS[lvl].d;
  $('rWhen').textContent=new Date().toLocaleString('fr-FR',{dateStyle:'full',timeStyle:'short'});
  $('rN').innerHTML=`${String(s20).replace('.',',')}<small> / 20</small>`;
  $('r8').textContent=`${n} bonne${n>1?'s':''} réponse${n>1?'s':''} sur ${qs.length}`;
