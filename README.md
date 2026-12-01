@@ -16,4 +16,6 @@ Tout le code tient dans `public/index.html` (HTML, CSS et JavaScript, sans dépe
 npx wrangler deploy
 ```
 
+Adresse : https://calcul.outilotheque.fr (domaine personnalisé déclaré dans `wrangler.jsonc`).
+
 Ou bien connecter ce dépôt dans le tableau de bord Cloudflare (Workers & Pages → Créer → Importer un dépôt Git) : chaque push sur `main` redéploie l'appli.
