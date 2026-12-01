@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Calcul littéral – entraînement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, calm classroom tool; the work comes first.
+   IDEA: a sheet of a squared school notebook (petits carreaux) with its red margin.
+   PICTURE: the expression to work on, set large like a written exercise, with the answer on the line.
+   COLOUR and TYPE: blue ink on squared paper, red margin, green/red for correction; Nunito UI, STIX for maths.
+   LAYOUT: one column; question at the top, phone-sized keypad fixed under the thumb. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f9ff,#0f1526);--grid:light-dark(#dfe6f7,#1c2540);--ink:light-dark(#18306f,#e6ecff);
+--soft:light-dark(#5a6894,#9aa7cc);--card:light-dark(#ffffff,#151d33);--margin:light-dark(#d9534f,#ef6b66);
+--key:light-dark(#ffffff,#1d2742);--keyb:light-dark(#cfd8ee,#2c3858);--var:light-dark(#e9efff,#22305a);
+--op:light-dark(#f1f3f9,#19223b);--ok:light-dark(#1d8a4b,#4cc98a);--okbg:light-dark(#e6f6ec,#14301f);
+--ko:light-dark(#c4362f,#ff7a72);--kobg:light-dark(#fdecea,#3a1717);--go:light-dark(#1d3fa8,#5b82ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;border-left:2px solid var(--margin);background:transparent}
+.m{font-family:"STIX Two Text",Georgia,serif}
+.m i{font-style:italic}.m sup{font-size:.62em;vertical-align:.55em;line-height:0}
+.m .o{margin:0 .18em}
+/* Start */
+.start{padding:28px 20px 24px;display:flex;flex-direction:column;gap:20px}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.lead{margin:0;color:var(--soft)}
+.hero{background:var(--card);border:1px solid var(--keyb);border-radius:14px;padding:18px;font-size:26px;display:grid;gap:6px;box-shadow:0 2px 0 var(--keyb)}
+.hero span{display:block}
+label{font-weight:700;font-size:15px}
+input[type=text]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:10px;border:1px solid var(--keyb);background:var(--card);color:var(--ink);margin-top:6px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lv{background:var(--card);border:2px solid var(--keyb);border-radius:12px;padding:12px;text-align:left;min-height:64px}
+.lv b{display:block;font-size:17px}.lv small{color:var(--soft);font-size:13px}
+.lv[aria-pressed=true]{border-color:var(--go);background:var(--var)}
+.big{background:var(--go);color:#fff;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:800;min-height:52px;width:100%}
+.note{font-size:13px;color:var(--soft);margin:0}
+/* Quiz */
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px 4px}
+.dots{display:flex;gap:6px;flex:1}
+.dot{height:8px;flex:1;border-radius:4px;background:var(--keyb)}
+.dot.ok{background:var(--ok)}.dot.ko{background:var(--ko)}.dot.cur{background:var(--go)}
+.quit{background:none;border:0;color:var(--soft);font-size:14px;padding:8px;min-height:44px}
+.work{flex:1;padding:6px 16px 10px;display:flex;flex-direction:column;gap:10px}
+.ex{font-weight:800;font-size:15px;color:var(--margin)}
+.ins{margin:-8px 0 0;font-size:15px;color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--keyb);border-radius:14px;padding:16px 14px;box-shadow:0 2px 0 var(--keyb)}
+.q{font-size:clamp(28px,8vw,38px);line-height:1.2;text-align:center}
+.ans{margin-top:12px;min-height:58px;border-bottom:2px dashed var(--soft);font-size:clamp(26px,7.4vw,34px);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px 2px;word-break:break-all}
+.ans .ph{color:var(--soft);font-family:Nunito,sans-serif;font-size:16px}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--go);margin-left:2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{border-radius:12px;padding:12px 14px;font-size:15px}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.ko{background:var(--kobg);color:var(--ko)}
+.fb b{display:block;font-size:17px}.fb .m{font-size:22px;color:var(--ink)}
+/* Keypad */
+.pad{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--keyb);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.k{min-height:52px;border-radius:10px;border:1px solid var(--keyb);background:var(--key);font-size:24px;box-shadow:0 2px 0 var(--keyb);display:flex;align-items:center;justify-content:center;user-select:none}
+.k:active{transform:translateY(2px);box-shadow:none}
+.k.v{background:var(--var);font-family:"STIX Two Text",serif;font-style:italic;font-size:26px}
+.k.v sup{font-style:normal;font-size:.6em;vertical-align:.6em;line-height:0}
+.k.op{background:var(--op);font-family:"STIX Two Text",serif}
+.k.del{font-size:20px}
+.k.clr{font-size:15px;font-weight:700;color:var(--ko)}
+.k.go{grid-column:span 3;background:var(--go);color:#fff;border-color:var(--go);font-size:19px;font-weight:800;box-shadow:0 2px 0 #10276e}
+.k.go.next{background:var(--ok);border-color:var(--ok);box-shadow:0 2px 0 #11552d}
+.pad.off .k:not(.go){opacity:.35;pointer-events:none}
+.k.rien{background:var(--var);font-size:16px;font-weight:800}
+.k.rien.hide{visibility:hidden}
+.rien{font-family:Nunito,sans-serif;font-weight:800;font-style:normal}
+/* Results */
+.res{padding:24px 18px 32px;display:flex;flex-direction:column;gap:16px}
+.score{background:var(--card);border:1px solid var(--keyb);border-radius:16px;padding:20px;text-align:center;box-shadow:0 3px 0 var(--keyb)}
+.score .who{font-weight:800;font-size:18px}.score .when{color:var(--soft);font-size:13px}
+.score .n{font-size:clamp(56px,18vw,84px);font-weight:800;line-height:1;margin:10px 0 2px}
+.score .n small{font-size:.4em;color:var(--soft)}
+.score .s8{color:var(--soft);font-weight:700}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.part{background:var(--card);border:1px solid var(--keyb);border-radius:12px;padding:10px;text-align:center;font-size:13px;color:var(--soft)}
+.part b{display:block;font-size:22px;color:var(--ink)}
+.rev{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rev li{background:var(--card);border:1px solid var(--keyb);border-left:5px solid var(--ok);border-radius:10px;padding:10px 12px}
+.rev li.ko{border-left-color:var(--ko)}
+.rev .m{font-size:21px}.rev .l{font-size:13px;color:var(--soft)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.ghost{background:var(--card);color:var(--ink);border:2px solid var(--keyb)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.caret,.shake{animation:none}}
+@media(max-height:640px){.k{min-height:44px;font-size:21px}.q{font-size:26px}.ans{min-height:48px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section id="vStart" class="start">
+  <h1>Échauffement : calcul littéral</h1>
+  <div class="hero m" aria-hidden="true">
+    <span>2<i>x</i><span class="o">×</span>4<i>x</i> = 8<i>x</i><sup>2</sup></span>
+    <span>3(<i>x</i><span class="o">−</span>4) = 3<i>x</i><span class="o">−</span>12</span>
+    <span>4<i>x</i><span class="o">−</span>12 = 4(<i>x</i><span class="o">−</span>3)</span>
+  </div>
+  <p class="lead">8 questions : réduire (4), développer (2), factoriser (2). Les questions changent à chaque entraînement et la note s'affiche à la fin.</p>
+  <div>
+    <label for="nom">Prénom et classe</label>
+    <input id="nom" type="text" autocomplete="off" placeholder="ex. Léa – 4e B" maxlength="40">
+  </div>
+  <div>
+    <label id="lvlLab">Niveau</label>
+    <div class="levels" role="group" aria-labelledby="lvlLab" id="levels"></div>
+  </div>
+  <button class="big" id="go">Commencer</button>
+  <p class="note">Réponds avec le pavé en bas de l'écran. Sur ordinateur, le clavier marche aussi (Maj+X pour x², Entrée pour valider).</p>
+</section>
+
+<section id="vQuiz" hidden style="flex:1;display:flex;flex-direction:column">
+  <div class="top"><div class="dots" id="dots"></div><button class="quit" id="quit">Quitter</button></div>
+  <div class="work">
+    <div class="ex" id="exT"></div>
+    <p class="ins" id="exI"></p>
+    <div class="card">
+      <div class="q m" id="q"></div>
+      <div class="ans m" id="ans" aria-live="polite"></div>
+    </div>
+    <div id="fb" class="fb" hidden aria-live="polite"></div>
+  </div>
+  <div class="pad" id="pad"></div>
+</section>
+
+<section id="vRes" class="res" hidden>
+  <div class="score">
+    <div class="who" id="rWho"></div>
+    <div class="when" id="rWhen"></div>
+    <div class="n" id="rN"></div>
+    <div class="s8" id="r8"></div>
+  </div>
+  <div class="parts" id="rParts"></div>
+  <ul class="rev" id="rList"></ul>
+  <div class="row">
+    <button class="big" id="again">Nouvel entraînement</button>
+  </div>
+  <button class="big ghost" id="home">Changer de niveau</button>
+</section>
+</div>
+
+<script>
+{
+/* ---------- utilitaires ---------- */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nz=(a,b)=>{let v;do v=rnd(a,b);while(v===0);return v};
+/* notation interne : x y X(=x²) Y(=y²) * + - ( ) chiffres */
+const T=(c,v)=>v?(c===1?v:c===-1?'-'+v:c+v):String(c);
+const J=ts=>ts.map((t,i)=>i&&t[0]!=='-'?'+'+t:t).join('');
+
+/* ---------- polynômes ---------- */
+const P={
+ k:(i,j)=>i+','+j,
+ c:(o)=>{for(const k in o)if(o[k]===0)delete o[k];return o},
+ add:(a,b)=>{const r={...a};for(const k in b)r[k]=(r[k]||0)+b[k];return P.c(r)},
+ sc:(a,s)=>{const r={};for(const k in a)r[k]=a[k]*s;return P.c(r)},
+ mul:(a,b)=>{const r={};for(const p in a)for(const q in b){const[i,j]=p.split(',').map(Number),[u,v]=q.split(',').map(Number);const k=(i+u)+','+(j+v);r[k]=(r[k]||0)+a[p]*b[q]}return P.c(r)},
+ eq:(a,b)=>{const ka=Object.keys(a),kb=Object.keys(b);return ka.length===kb.length&&ka.every(k=>a[k]===b[k])},
+ str:(a)=>{const ord=['2,0','1,1','1,0','0,2','0,1','0,0'];const ks=Object.keys(a).sort((p,q)=>{const x=ord.indexOf(p),y=ord.indexOf(q);return(x<0?9:x)-(y<0?9:y)});
+   if(!ks.length)return'0';return J(ks.map(k=>{const[i,j]=k.split(',').map(Number);const v=(i===2?'X':i===1?'x':'')+(j===2?'Y':j===1?'y':'');return T(a[k],v)}))}
+};
+
+/* ---------- analyse d'une expression ---------- */
+function parse(s){
+ let p=0;const pk=()=>s[p];
+ const expr=()=>{const terms=[];let sg=1;if(pk()==='+')p++;else if(pk()==='-'){sg=-1;p++}
+   terms.push({sg,t:term()});while(pk()==='+'||pk()==='-'){const g=s[p++]==='-'?-1:1;terms.push({sg:g,t:term()})}return{type:'sum',terms}};
+ const term=()=>{const f=[fac()];let times=false;for(;;){const c=pk();if(c==='*'){p++;times=true;f.push(fac())}else if(c!==undefined&&/[0-9xyXY(]/.test(c))f.push(fac());else break}return{f,times}};
+ const fac=()=>{const c=pk();if(c===undefined)throw 0;
+   if(c==='-'){p++;return{type:'neg',e:fac()}}
+   if(/[0-9]/.test(c)){let n='';while(/[0-9]/.test(pk()??''))n+=s[p++];return{type:'num',v:+n}}
+   if('xyXY'.includes(c)){p++;return{type:'var',c}}
+   if(c==='('){p++;const e=expr();if(pk()!==')')throw 0;p++;return{type:'par',e}}
+   throw 0};
+ const r=expr();if(p!==s.length)throw 0;return r;
+}
+const VAR={x:{'1,0':1},X:{'2,0':1},y:{'0,1':1},Y:{'0,2':1}};
+function ev(n){
+ if(n.type==='sum')return n.terms.reduce((a,t)=>P.add(a,P.sc(evT(t.t),t.sg)),{});
+ if(n.type==='num')return P.c({'0,0':n.v});
+ if(n.type==='var')return{...VAR[n.c]};
+ if(n.type==='par')return ev(n.e);
+ if(n.type==='neg')return P.sc(ev(n.e),-1);
+}
+const evT=t=>t.f.reduce((a,f)=>P.mul(a,ev(f)),{'0,0':1});
+/* forme réduite : somme de termes « nombre puis lettres », sans ×, sans parenthèse, sans termes semblables */
+function reduced(sum){
+ const seen=new Set();
+ for(const{t}of sum.terms){
+   if(t.times)return false;let xs=0,ys=0;
+   for(let i=0;i<t.f.length;i++){const f=t.f[i];
+     if(f.type==='num'){if(i>0||f.v===0)return false}
+     else if(f.type==='var'){if('xX'.includes(f.c))xs++;else ys++}
+     else return false}
+   if(xs>1||ys>1)return false;
+   const k=Object.keys(evT(t)).join('|');if(seen.has(k))return false;seen.add(k);
+ }
+ return true;
+}
+
+/* ---------- générateurs de questions (d'après les fiches) ---------- */
+const V=()=>pick(['x','y']);
+const E1={
+ mul:(neg)=>{const v=V(),a=rnd(2,9)*(neg?-1:1),b=rnd(2,9);return`${a}${v}*${b}${v}`},
+ mulXY:()=>{const a=rnd(2,9)*pick([1,1,-1]),b=rnd(2,9);return pick([`${a}y*${b}x`,`${a}x*${b}y`])},
+ num:()=>{const a=rnd(2,9),b=rnd(2,9),v=V();return pick([`${a}*${b}${v}`,`${b}${v}*${a}`])},
+ sq:()=>{const a=rnd(2,9)*pick([1,-1]),v=V();return`${a}${v}*${v}`},
+ add:(sa,sb)=>{const v=V();let a,b;do{a=rnd(2,9)*sa;b=rnd(2,9)*sb}while(a+b===0||Math.abs(a)===Math.abs(b));return J([T(a,v),T(b,v)])},
+ irr:()=>{const c=()=>rnd(2,9)*pick([1,1,-1]),v=V();return pick([
+   ()=>J(shuffle([T(c(),'x'),T(c(),'y')])),
+   ()=>J([T(-rnd(2,9),'y'),T(rnd(2,9),'x')]),
+   ()=>J(shuffle([T(c(),v),String(c())])),
+   ()=>J(shuffle([T(c(),v.toUpperCase()),T(c(),v)])),
+   ()=>J([T(c(),'x'),T(c(),'y'),String(c())])])()},
+ /* une question « réduisible » remplacée au hasard (1 fois sur 3) par une expression qu'on ne peut pas réduire */
+ or:(f)=>Math.random()<1/3?E1.irr():f(),
+ three:()=>{let a,b;do{a=nz(-9,9);b=nz(-9,9)}while(a+b===0||Math.abs(a)===1||Math.abs(b)===1);return J([T(a,'y'),T(b,'y'),T(rnd(2,9)*pick([1,-1]),'x')])},
+ four:()=>{let a,b,c,d;do{a=nz(-9,9);b=nz(-9,9);c=nz(-9,9);d=nz(-9,9)}while(a+c===0||b+d===0||[a,b,c,d].some(n=>Math.abs(n)===1));return J([T(a,'y'),T(b,'x'),T(c,'y'),T(d,'x')])}
+};
+const sg=()=>pick(['-','+']);
+const E2={
+ a1:()=>`${rnd(2,9)}(${V()}${sg()}${rnd(2,9)})`,
+ kx:()=>{const v=V();return`${rnd(2,9)}${v}(${rnd(2,9)}${sg()}${v})`},
+ ab:()=>{const v=V(),k=rnd(2,9),c=rnd(2,9),b=rnd(2,9);return pick([`${k}(${c}${v}${sg()}${b})`,`${k}(${b}${sg()}${c}${v})`])},
+ kxc:()=>{const v=V();return`${rnd(2,9)}${v}(${rnd(2,9)}${v}${sg()}${rnd(2,9)})`},
+ kxb:()=>{const v=V();return`${rnd(2,9)}${v}(${rnd(2,9)}${sg()}${rnd(2,9)}${v})`},
+ neg:()=>{const v=V();return`${-rnd(2,9)}(${rnd(2,9)}${v}${sg()}${rnd(2,9)})`}
+};
+function E3(kmax,aOne,first){
+ const v=V(),k=rnd(2,kmax);let a,b;do{a=aOne?1:rnd(2,9);b=rnd(aOne?2:1,9)}while(gcd(a,b)!==1);
+ const s=Math.random()<.8?'-':'+';const vf=first??Math.random()<.5;
+ const q=vf?`${k*a}${v}${s}${k*b}`:`${k*b}${s}${k*a}${v}`;
+ const ans=vf?`${k}(${T(a,v)}${s}${b})`:`${k}(${b}${s}${T(a,v)})`;
+ return{q,ans,k};
+}
+const LEVELS=[
+ {n:'Niveau 1',d:'comme la fiche 1',
+  e1:()=>[E1.mul(),E1.or(()=>E1.add(1,1)),E1.or(()=>E1.add(-1,1)),E1.num()],
+  e2:()=>[E2.a1(),E2.kx()],
+  e3:()=>[E3(9,true,true),E3(9,true,false)]},
+ {n:'Niveau 2',d:'comme la fiche 2',
+  e1:()=>[E1.mulXY(),E1.or(()=>E1.add(1,-1)),E1.or(E1.irr),E1.mul()],
+  e2:()=>[E2.ab(),E2.kxc()],
+  e3:()=>[E3(9,true,true),E3(9,true,false)]},
+ {n:'Niveau 3',d:'comme la fiche 3',
+  e1:()=>[E1.mul(true),E1.or(E1.three),E1.or(E1.four),E1.mul()],
+  e2:()=>[E2.kxb(),E2.kxc()],
+  e3:()=>[E3(12,false,true),E3(9,Math.random()<.5,false)]},
+ {n:'Contrôle',d:'tout mélangé',
+  e1:()=>shuffle([E1.add(pick([1,-1]),pick([1,-1])),E1.sq(),E1.four(),E1.num(),E1.mulXY(),E1.three(),E1.mul(Math.random()<.5),E1.irr(),E1.irr()]).slice(0,4),
+  e2:()=>shuffle([E2.ab(),E2.kxb(),E2.kxc(),E2.a1(),E2.neg()]).slice(0,2),
+  e3:()=>[E3(12,Math.random()<.5,true),E3(12,Math.random()<.5,false)]}
+];
+const EX=[
+ {t:'Exercice 1',i:'Écrire plus simplement'},
+ {t:'Exercice 2',i:'Développer'},
+ {t:'Exercice 3',i:'Factoriser (sous la forme k( … ))'}
+];
+
+/* ---------- affichage maths ---------- */
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function html(s){
+ let o='';for(const c of s){
+  if(c==='x'||c==='y')o+=`<i>${c}</i>`;
+  else if(c==='X'||c==='Y')o+=`<i>${c.toLowerCase()}</i><sup>2</sup>`;
+  else if(c==='*')o+='<span class="o">×</span>';
+  else if(c==='-')o+='<span class="o">−</span>';
+  else if(c==='+')o+='<span class="o">+</span>';
+  else if(c==='R')o+='<span class="rien">Rien</span>';
+  else o+=esc(c)}
+ return o.replace(/(\(|^)<span class="o">−<\/span>/g,'$1−');
+}
+
+/* ---------- état ---------- */
+let lvl=0,qs=[],cur=0,input='',done=false;
+let store=null;try{store=window.localStorage}catch(e){}
+try{$('nom').value=store?.getItem('cl-nom')||''}catch(e){}
+
+$('levels').innerHTML=LEVELS.map((l,i)=>`<button class="lv" data-l="${i}" aria-pressed="${i===0}"><b>${l.n}</b><small>${l.d}</small></button>`).join('');
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;lvl=+b.dataset.l;
+  document.querySelectorAll('.lv').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+
+function build(){
+ const L=LEVELS[lvl];qs=[];
+ L.e1().forEach(q=>qs.push({ex:0,q,target:ev(parse(q))}));
+ L.e2().forEach(q=>qs.push({ex:1,q,target:ev(parse(q))}));
+ L.e3().forEach(o=>qs.push({ex:2,q:o.q,target:ev(parse(o.q)),ans:o.ans,k:o.k}));
+ qs.forEach(q=>{q.irr=q.ex===0&&reduced(parse(q.q));if(!q.ans)q.ans=q.irr?'R':P.str(q.target)});
+}
+function show(v){['vStart','vQuiz','vRes'].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
+
+function start(){
+ try{store?.setItem('cl-nom',$('nom').value.trim())}catch(e){}
+ build();cur=0;show('vQuiz');load();
+}
+function load(){
+ const q=qs[cur];input='';done=false;
+ $('exT').textContent=EX[q.ex].t;$('exI').textContent=EX[q.ex].i;
+ $('q').innerHTML=html(q.q)+' =';
+ $('fb').hidden=true;$('pad').classList.remove('off');
+ $('pad').querySelector('.rien').classList.toggle('hide',q.ex!==0);
+ dots();draw();
+}
+function dots(){$('dots').innerHTML=qs.map((q,i)=>`<span class="dot ${q.res?(q.res.ok?'ok':'ko'):i===cur?'cur':''}"></span>`).join('')}
+function draw(){
+ $('ans').innerHTML=input?html(input)+(done?'':'<span class="caret"></span>'):'<span class="ph">Ta réponse…</span><span class="caret"></span>';
+ const g=$('pad').querySelector('.go');if(g){g.textContent=done?(cur<qs.length-1?'Suivant →':'Voir ma note →'):'Valider';g.classList.toggle('next',done)}
+}
+
+/* ---------- correction ---------- */
+function check(q,s){
+ if(s==='R')return q.irr?{ok:true}:{ok:false,msg:'Ici, on pouvait écrire plus simplement.'};
+ let a;try{a=parse(s)}catch(e){return{ok:false,msg:'Écriture incorrecte (parenthèse ou signe mal placé ?).'}}
+ if(q.ex<2){
+   if(q.irr&&P.eq(ev(a),q.target)&&reduced(a))return{ok:true,tip:'On ne pouvait rien réduire : tu pouvais appuyer sur « Rien ».'};
+   if(!P.eq(ev(a),q.target))return{ok:false,msg:'Ce n’est pas le bon résultat.'};
+   if(!reduced(a))return{ok:false,msg:q.ex===0?'C’est égal, mais ce n’est pas écrit le plus simplement possible.':'C’est égal, mais ce n’est pas complètement développé et réduit.'};
+   return{ok:true};
+ }
+ const t=a.terms;const fs=t.length===1?t[0].t.f:[];
+ const nums=fs.filter(f=>f.type==='num'),pars=fs.filter(f=>f.type==='par');
+ if(t.length!==1||fs.length!==2||nums.length!==1||pars.length!==1)
+   return{ok:false,msg:P.eq(ev(a),q.target)?'C’est égal, mais ce n’est pas factorisé : écris un produit k( … ).':'Ce n’est pas factorisé : écris un produit k( … ).'};
+ if(!P.eq(ev(a),q.target))return{ok:false,msg:'Si on développe ta réponse, on ne retrouve pas l’expression de départ.'};
+ if(!reduced(pars[0].e))return{ok:false,msg:'L’intérieur de la parenthèse doit être réduit.'};
+ if(nums[0].v!==q.k)return{ok:false,msg:'C’est juste, mais on peut encore factoriser : cherche le plus grand facteur commun.'};
+ return{ok:true};
+}
+function validate(){
+ if(done){cur++;if(cur<qs.length)load();else results();return}
+ if(!input){const a=$('ans');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');return}
+ const q=qs[cur],r=check(q,input);q.res={...r,given:input};done=true;
+ const fb=$('fb');fb.hidden=false;fb.className='fb '+(r.ok?'ok':'ko');
+ fb.innerHTML=r.ok?'<b>Bravo, c’est juste !</b>'+(r.tip?esc(r.tip):''):`<b>Pas tout à fait…</b>${esc(r.msg)}<br>Réponse attendue : <span class="m">${html(q.ans)}</span>`;
+ $('pad').classList.add('off');dots();draw();
+}
+
+/* ---------- pavé ---------- */
+const KEYS=[['7'],['8'],['9'],['x','v'],['y','v'],['4'],['5'],['6'],['X','v'],['Y','v'],['1'],['2'],['3'],['(','op'],[')','op'],['0'],['+','op'],['-','op'],['*','op'],['DEL','del'],['CLR','clr'],['RIEN','rien'],['GO','go']];
+const lab=k=>({x:'x',y:'y',X:'x<sup>2</sup>',Y:'y<sup>2</sup>','-':'−','*':'×',DEL:'⌫',CLR:'Effacer',RIEN:'Rien',GO:'Valider'})[k]??k;
+const aria=k=>({X:'x au carré',Y:'y au carré','-':'moins','+':'plus','*':'fois',DEL:'effacer le dernier',CLR:'tout effacer',RIEN:'rien à réduire',GO:'valider','(':'parenthèse ouvrante',')':'parenthèse fermante'})[k]??k;
+$('pad').innerHTML=KEYS.map(([k,c])=>`<button class="k ${c||''}" data-k="${k}" aria-label="${aria(k)}">${lab(k)}</button>`).join('');
+function press(k){
+ if(k==='GO')return validate();
+ if(done)return;
+ if(k==='RIEN')input='R';
+ else if(input==='R')input=k==='DEL'||k==='CLR'?'':k;
+ else if(k==='DEL')input=input.slice(0,-1);
+ else if(k==='CLR')input='';
+ else if(input.length<40)input+=k;
+ draw();
+}
+$('pad').addEventListener('pointerdown',e=>{const b=e.target.closest('.k');if(!b)return;e.preventDefault();press(b.dataset.k)});
+$('pad').addEventListener('click',e=>{const b=e.target.closest('.k');if(b&&e.detail===0)press(b.dataset.k)});
+document.addEventListener('keydown',e=>{
+ if($('vQuiz').hidden)return;if(e.target.tagName==='INPUT')return;
+ const m={Enter:'GO',Backspace:'DEL',Escape:'CLR','x':'x','y':'y','X':'X','Y':'Y','²':null,'-':'-','+':'+','*':'*','(':'(',')':')'};
+ let k=/^[0-9]$/.test(e.key)?e.key:m[e.key];
+ if(e.key==='²'){const l=input.slice(-1);if(l==='x'||l==='y'){input=input.slice(0,-1)+l.toUpperCase();draw()}e.preventDefault();return}
+ if(k){e.preventDefault();press(k)}
+});
+
+/* ---------- résultats ---------- */
+function results(){
+ const n=qs.filter(q=>q.res.ok).length,s20=Math.round(n/qs.length*20*2)/2;
+ const nom=$('nom').value.trim();
+ $('rWho').textContent=(nom||'Élève')+' · '+LEVELS[lvl].n;
+ $('rWhen').textContent=new Date().toLocaleString('fr-FR',{dateStyle:'full',timeStyle:'short'});
+ $('rN').innerHTML=`${String(s20).replace('.',',')}<small> / 20</small>`;
+ $('r8').textContent=`${n} bonne${n>1?'s':''} réponse${n>1?'s':''} sur ${qs.length}`;
+ $('rParts').innerHTML=EX.map((x,i)=>{const g=qs.filter(q=>q.ex===i);return`<div class="part"><b>${g.filter(q=>q.res.ok).length}/${g.length}</b>${['Réduire','Développer','Factoriser'][i]}</div>`}).join('');
+ $('rList').innerHTML=qs.map(q=>`<li class="${q.res.ok?'':'ko'}"><div class="l">${EX[q.ex].t} · ${q.res.ok?'juste':'faux'}</div>
+   <div class="m">${html(q.q)} ${(q.res.ok?q.res.given:q.ans)==='R'?'→ <span class="rien" style="font-size:16px">on ne peut rien réduire</span>':'= '+html(q.res.ok?q.res.given:q.ans)}</div>
+   ${q.res.ok?'':`<div class="l">Ta réponse : <span class="m" style="font-size:17px">${html(q.res.given)}</span></div>`}</li>`).join('');
+ show('vRes');
+}
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+$('home').addEventListener('click',()=>show('vStart'));
+$('quit').addEventListener('click',()=>show('vStart'));
+}
+</script>
+</body>
+</html>
