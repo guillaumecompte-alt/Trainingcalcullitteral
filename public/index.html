@@ -32,8 +32,15 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .start{padding:28px 20px 24px;display:flex;flex-direction:column;gap:20px}
 h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
 .lead{margin:0;color:var(--soft)}
-.hero{background:var(--card);border:1px solid var(--keyb);border-radius:14px;padding:18px;font-size:26px;display:grid;gap:6px;box-shadow:0 2px 0 var(--keyb)}
-.hero span{display:block}
+.greet{display:flex;align-items:flex-end;gap:12px;margin:-4px 0}
+.av{width:clamp(110px,32vw,150px);height:auto;flex:none;transform-origin:50% 90%;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 6px 6px rgba(20,40,100,.18))}
+.av.talk{animation:talk .32s ease-in-out infinite alternate}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-2deg)}}
+@keyframes talk{from{transform:translateY(0) rotate(-1.5deg) scale(1)}to{transform:translateY(-4px) rotate(1.5deg) scale(1.02,.98)}}
+.bubble{position:relative;align-self:center;background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:12px 14px;font-size:clamp(17px,4.6vw,20px);font-weight:800;line-height:1.3;min-height:3.2em;flex:1;box-shadow:0 3px 0 var(--keyb);opacity:0;transform:scale(.8);transform-origin:0 70%;transition:opacity .3s,transform .3s}
+.bubble.on{opacity:1;transform:none}
+.bubble::before,.bubble::after{content:"";position:absolute;left:-12px;bottom:18px;border:10px solid transparent;border-right:12px solid var(--ink);border-left:0}
+.bubble::after{left:-8px;border-right-color:var(--card)}
 label{font-weight:700;font-size:15px}
 input[type=text]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:10px;border:1px solid var(--keyb);background:var(--card);color:var(--ink);margin-top:6px}
 input:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
@@ -94,7 +101,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-off
 .row{display:flex;gap:10px}.row>*{flex:1}
 .ghost{background:var(--card);color:var(--ink);border:2px solid var(--keyb)}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.caret,.shake{animation:none}}
+@media(prefers-reduced-motion:reduce){.caret,.shake,.av,.av.talk{animation:none}.bubble{transition:none}}
 @media(max-height:640px){.k{min-height:44px;font-size:21px}.q{font-size:26px}.ans{min-height:48px}}
 </style>
 </head>
@@ -102,11 +109,10 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-off
 <div class="app">
 
 <section id="vStart" class="start">
-  <h1>Échauffement : calcul littéral</h1>
-  <div class="hero m" aria-hidden="true">
-    <span>2<i>x</i><span class="o">×</span>4<i>x</i> = 8<i>x</i><sup>2</sup></span>
-    <span>3(<i>x</i><span class="o">−</span>4) = 3<i>x</i><span class="o">−</span>12</span>
-    <span>4<i>x</i><span class="o">−</span>12 = 4(<i>x</i><span class="o">−</span>3)</span>
+  <h1>Échauffement&nbsp;: calcul littéral</h1>
+  <div class="greet">
+    <img class="av" id="av" src="avatar.webp" alt="L'avatar du professeur" width="254" height="320">
+    <p class="bubble" id="bubble" aria-live="polite"></p>
   </div>
   <p class="lead">8 questions : réduire (4), développer (2), factoriser (2). Les questions changent à chaque entraînement et la note s'affiche à la fin.</p>
   <div>
@@ -390,10 +396,23 @@ function results(){
    ${q.res.ok?'':`<div class="l">Ta réponse : <span class="m" style="font-size:17px">${html(q.res.given)}</span></div>`}</li>`).join('');
  show('vRes');
 }
+/* ---------- accueil : l'avatar parle ---------- */
+const MSG='Bienvenue dans cet entraînement au calcul littéral !';
+let greetT=null;
+function greet(){
+ const b=$('bubble'),av=$('av');clearInterval(greetT);b.textContent='';
+ const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ setTimeout(()=>{b.classList.add('on');
+   if(still){b.textContent=MSG;return}
+   let i=0;av.classList.add('talk');
+   greetT=setInterval(()=>{b.textContent=MSG.slice(0,++i);if(i>=MSG.length){clearInterval(greetT);av.classList.remove('talk')}},45);
+ },350);
+}
+greet();
 $('go').addEventListener('click',start);
 $('again').addEventListener('click',start);
-$('home').addEventListener('click',()=>show('vStart'));
-$('quit').addEventListener('click',()=>show('vStart'));
+$('home').addEventListener('click',()=>{show('vStart');greet()});
+$('quit').addEventListener('click',()=>{show('vStart');greet()});
 }
 </script>
 </body>
